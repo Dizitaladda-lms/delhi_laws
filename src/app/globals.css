@@ -2775,6 +2775,30 @@ button:not(:disabled):hover,
   font-size: var(--type-body) !important;
 }
 
+.editorial-footer__address {
+  max-width: 24rem;
+  margin-top: 0.35rem !important;
+  line-height: 1.5;
+}
+
+.editorial-footer__right {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.editorial-footer__map {
+  overflow: hidden;
+  height: 9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.35rem;
+}
+
+.editorial-footer__map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 .editorial-footer__columns ul {
   display: grid;
   gap: 0.15rem;

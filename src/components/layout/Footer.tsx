@@ -58,21 +58,37 @@ export default function Footer() {
                   {BUSINESS_CONTACT.instagram.display}
                 </a>
               </p>
+              <p className="editorial-footer__address">
+                <a href={BUSINESS_CONTACT.address.href} target="_blank" rel="noreferrer">
+                  {BUSINESS_CONTACT.address.display}
+                </a>
+              </p>
             </div>
           </div>
-          <div className="editorial-footer__columns">
-            {columns.map((column) => (
-              <div key={column.title}>
-                <h3>{column.title}</h3>
-                <ul>
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <Link href={link.href}>{link.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="editorial-footer__right">
+            <div className="editorial-footer__columns">
+              {columns.map((column) => (
+                <div key={column.title}>
+                  <h3>{column.title}</h3>
+                  <ul>
+                    {column.links.map((link) => (
+                      <li key={link.label}>
+                        <Link href={link.href}>{link.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="editorial-footer__map">
+              <iframe
+                src={BUSINESS_CONTACT.mapEmbedUrl}
+                title="Delhi Law School location"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
           </div>
         </div>
         <div className="editorial-footer__bottom">
