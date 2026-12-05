@@ -85,6 +85,12 @@ describe("Blog / CMS System — End-to-End API, Security & SEO", () => {
     ]);
     assert.equal(good.valid, true);
     assert.ok(Array.isArray(good.normalized));
+
+    const wrappedScript = validateAndNormalizeSchema(
+      `<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Test"}</script>`
+    );
+    assert.equal(wrappedScript.valid, true);
+    assert.equal((wrappedScript.normalized as Record<string, unknown>)["@type"], "BlogPosting");
   });
 
   it("validates image file type and 3.5MB size limit", () => {

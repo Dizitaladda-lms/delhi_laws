@@ -43,6 +43,20 @@ function validateSingleSchemaNode(node: unknown, indexLabel?: string): string | 
 }
 
 /**
+ * Strips optional <script type="application/ld+json">...</script> wrapper(s)
+ * when an editor pastes a full HTML snippet from a schema generator.
+ */
+function unwrapScriptTags(raw: string): string {
+  const scriptBlockRegex =
+    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  const matches = Array.from(raw.matchAll(scriptBlockRegex));
+  if (matches.length === 0) return raw;
+  if (matches.length === 1) return matches[0][1].trim();
+  const innerParts = matches.map((m) => m[1].trim()).filter(Boolean);
+  return `[${innerParts.join(",")}]`;
+}
+
+/**
  * Validates and normalizes JSON-LD schema input (string, object, or array).
  */
 export function validateAndNormalizeSchema(input: unknown): SchemaValidationResult {
@@ -52,7 +66,7 @@ export function validateAndNormalizeSchema(input: unknown): SchemaValidationResu
 
   let parsed: unknown = input;
   if (typeof input === "string") {
-    const trimmed = input.trim();
+    const trimmed = unwrapScriptTags(input.trim());
     if (!trimmed) return { valid: true, normalized: null };
     try {
       parsed = JSON.parse(trimmed);

@@ -517,9 +517,39 @@ export default function FigmaHomePage({
           }).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="editorial-hero">
-        <div className="editorial-container editorial-hero__grid">
-          <div className="editorial-hero__copy">
+      <section
+        className="editorial-hero editorial-hero--centered"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Delhi Law School highlights"
+        onMouseEnter={() => setIsHeroCarouselPaused(true)}
+        onMouseLeave={() => setIsHeroCarouselPaused(false)}
+        onFocusCapture={() => setIsHeroCarouselPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsHeroCarouselPaused(false);
+          }
+        }}
+      >
+        {/* Background Image Carousel */}
+        <div className="editorial-hero__bg" aria-hidden="true">
+          {heroSlides.map((slide, index) => (
+            <Image
+              key={slide.image}
+              className={`editorial-hero__slide${index === activeHeroSlide ? " is-active" : ""}`}
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              priority={index === 0}
+              sizes="100vw"
+            />
+          ))}
+          <div className="editorial-hero__scrim" />
+        </div>
+
+        {/* Centered Hero Content */}
+        <div className="editorial-container editorial-hero__center-wrap">
+          <div className="editorial-hero__copy editorial-hero__copy--centered">
             <p className="editorial-eyebrow">Delhi Law School · Free demo classes · Free resources</p>
             <h1 className="editorial-title">
               CLAT Coaching in Delhi:
@@ -539,7 +569,7 @@ export default function FigmaHomePage({
               <Link href="/courses" className="editorial-link editorial-link--filled">
                 Explore CLAT Courses <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <Link href="/enquiry" className="editorial-link">
+              <Link href="/enquiry" className="editorial-link editorial-link--light">
                 Book a Free Demo Class
               </Link>
             </div>
@@ -556,71 +586,37 @@ export default function FigmaHomePage({
                 <HeroExamStat value={500} label="Mock tests & practice sets" />
               </div>
             </div>
-            {/* <div className="editorial-hero__highlights">
-              <p><Check size={13} aria-hidden="true" />Law faculty teaching CLAT and AILET subjects</p>
-              <p><Check size={13} aria-hidden="true" />Online and classroom options for students across North India</p>
-              <p><Check size={13} aria-hidden="true" />Free demo class and resources before you enrol</p>
-            </div> */}
           </div>
+        </div>
 
-          <div
-            className="editorial-hero__image"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="Delhi Law School highlights"
-            onMouseEnter={() => setIsHeroCarouselPaused(true)}
-            onMouseLeave={() => setIsHeroCarouselPaused(false)}
-            onFocusCapture={() => setIsHeroCarouselPaused(true)}
-            onBlurCapture={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                setIsHeroCarouselPaused(false);
-              }
-            }}
+        {/* Carousel Controls */}
+        <div className="editorial-hero__carousel-controls">
+          <button
+            type="button"
+            aria-label="Previous hero image"
+            onClick={() => showHeroSlide(activeHeroSlide - 1)}
           >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <div className="editorial-hero__carousel-dots" aria-label="Choose hero image">
             {heroSlides.map((slide, index) => (
-              <Image
+              <button
                 key={slide.image}
-                className={`editorial-hero__slide${index === activeHeroSlide ? " is-active" : ""}`}
-                src={slide.image}
-                alt={slide.alt}
-                fill
-                priority={index === 0}
-                sizes="(max-width: 800px) 100vw, 52vw"
-                aria-hidden={index !== activeHeroSlide}
+                type="button"
+                className={index === activeHeroSlide ? "is-active" : ""}
+                aria-label={`Show image ${index + 1} of ${heroSlides.length}`}
+                aria-pressed={index === activeHeroSlide}
+                onClick={() => showHeroSlide(index)}
               />
             ))}
-            <div className="editorial-image-note" aria-live="off">
-              {heroSlides[activeHeroSlide].caption}
-            </div>
-            <div className="editorial-hero__carousel-controls">
-              <button
-                type="button"
-                aria-label="Previous hero image"
-                onClick={() => showHeroSlide(activeHeroSlide - 1)}
-              >
-                <ChevronLeft size={18} aria-hidden="true" />
-              </button>
-              <div className="editorial-hero__carousel-dots" aria-label="Choose hero image">
-                {heroSlides.map((slide, index) => (
-                  <button
-                    key={slide.image}
-                    type="button"
-                    className={index === activeHeroSlide ? "is-active" : ""}
-                    aria-label={`Show image ${index + 1} of ${heroSlides.length}`}
-                    aria-pressed={index === activeHeroSlide}
-                    onClick={() => showHeroSlide(index)}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                aria-label="Next hero image"
-                onClick={() => showHeroSlide(activeHeroSlide + 1)}
-              >
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            </div>
           </div>
+          <button
+            type="button"
+            aria-label="Next hero image"
+            onClick={() => showHeroSlide(activeHeroSlide + 1)}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
         </div>
       </section>
 
