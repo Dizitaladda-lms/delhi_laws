@@ -18,6 +18,7 @@ datasource db {
 enum Role {
   STUDENT
   ADMIN
+  SEOADMIN
 }
 
 enum CourseMode {
@@ -515,25 +516,38 @@ model StudyMaterial {
 // ============================================================
 
 model BlogPost {
-  id           String   @id @default(cuid())
-  slug         String   @unique
-  title        String
-  excerpt      String
-  content      String
-  category     String
-  author       String
-  authorImage  String?
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  excerpt       String    @default("")
+  content       String
+  metaTitle     String?
+  metaDesc      String?
+  keywords      String[]
+  category      String
+  publisher     String    @default("Delhi Law School")
+  author        String
+  authorImage   String?
+  coverImage    String?
   featuredImage String?
-  readTime     Int      @default(5)
-  tags         String[]
-  isPublished  Boolean  @default(false)
-  views        Int      @default(0)
-  publishedAt  DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  ogTitle       String?
+  ogDesc        String?
+  ogImage       String?
+  canonicalUrl  String?
+  schema        Json?
+  status        String    @default("draft") // "published" | "draft"
+  readTime      Int       @default(5)
+  tags          String[]
+  isPublished   Boolean   @default(false)
+  views         Int       @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([slug])
+  @@index([status])
   @@index([category])
+  @@index([createdAt(sort: Desc)])
   @@index([publishedAt])
   @@map("blog_posts")
 }

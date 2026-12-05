@@ -35,6 +35,7 @@ const pageMenus = [
   {
     label: "Resources",
     links: [
+      { label: "Blog", href: "/blog" },
       { label: "Current affairs", href: "/current-affairs" },
       { label: "Mock tests", href: "/mock-tests" },
       { label: "Faculty", href: "/faculty" },

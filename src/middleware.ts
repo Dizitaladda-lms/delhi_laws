@@ -1,22 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  BLOG_SESSION_COOKIE,
+  isBlogEditorRole,
+  verifyBlogToken,
+} from "@/lib/blog/auth";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  // Redirect /auth/* to /(auth)/* group
-  // Next.js handles route groups automatically, so /auth/login maps to (auth)/login
-  // Admin routes protection
-  if (pathname.startsWith("/admin")) {
-    // TODO: Add auth check here when NextAuth is configured
-    // const session = await getServerSession();
-    // if (!session || session.user.role !== "ADMIN") {
-    //   return NextResponse.redirect(new URL("/auth/login", request.url));
-    // }
-  }
+  // Protect Blog CMS / SEO Studio routes
+  const isProtectedBlogPortalSubroute =
+    pathname.startsWith("/blog/clat/create") || pathname.startsWith("/blog/clat/edit");
 
-  // Student dashboard protection
-  if (pathname.startsWith("/dashboard")) {
-    // TODO: Add auth check here when NextAuth is configured
+  if (
+    pathname.startsWith("/admin/blogs") ||
+    pathname.startsWith("/seo/blogs") ||
+    isProtectedBlogPortalSubroute
+  ) {
+    const token = request.cookies.get(BLOG_SESSION_COOKIE)?.value;
+    if (!token) {
+      const loginTarget = isProtectedBlogPortalSubroute ? "/blog/clat" : "/login";
+      const loginUrl = new URL(loginTarget, request.url);
+      if (!isProtectedBlogPortalSubroute) {
+        loginUrl.searchParams.set("next", pathname);
+      }
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const user = await verifyBlogToken(token);
+    if (!user) {
+      const loginTarget = isProtectedBlogPortalSubroute ? "/blog/clat" : "/login";
+      const loginUrl = new URL(loginTarget, request.url);
+      if (!isProtectedBlogPortalSubroute) {
+        loginUrl.searchParams.set("next", pathname);
+      }
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (!isBlogEditorRole(user.role)) {
+      return NextResponse.redirect(new URL("/403", request.url));
+    }
   }
 
   return NextResponse.next();

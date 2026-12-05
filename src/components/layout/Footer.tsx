@@ -15,6 +15,7 @@ const columns = [
   {
     title: "Explore",
     links: [
+      { label: "Blog", href: "/blog" },
       { label: "Our approach", href: "/#approach" },
       { label: "Mentorship", href: "/#mentorship" },
       { label: "The reading room", href: "/#reading-room" },

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Scale, Eye, EyeOff, ArrowRight, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: "", password: "" });
@@ -14,10 +16,37 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate auth
-    await new Promise((r) => setTimeout(r, 1500));
-    toast.error("Database not connected yet. Configure Supabase in .env to enable login.");
-    setLoading(false);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.message || "Invalid email or password.");
+        setLoading(false);
+        return;
+      }
+
+      toast.success(`Welcome back, ${json.data.user.name}!`);
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("next");
+      if (nextUrl && nextUrl.startsWith("/")) {
+        router.push(nextUrl);
+      } else if (
+        json.data.user.role === "admin" ||
+        json.data.user.role === "seoadmin"
+      ) {
+        router.push("/admin/blogs");
+      } else {
+        router.push("/dashboard/student");
+      }
+      router.refresh();
+    } catch {
+      toast.error("Unable to sign in right now. Please try again.");
+      setLoading(false);
+    }
   };
 
   return (
