@@ -1,8 +1,16 @@
 import FigmaHomePage from "@/components/home/FigmaHomePage";
+import { listBlogs } from "@/lib/blog/store";
 import { HOME_METADATA } from "@/lib/home-metadata";
 
 export const metadata = HOME_METADATA;
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  return <FigmaHomePage />;
+export default async function HomePage() {
+  const { items: latestBlogs } = await listBlogs({
+    page: 1,
+    limit: 3,
+    includeDrafts: false,
+  });
+
+  return <FigmaHomePage latestBlogs={latestBlogs} />;
 }

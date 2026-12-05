@@ -107,13 +107,15 @@ export default function BlogListingClient({
   const categoryOptions = ["All", ...data.categories];
 
   return (
-    <section className="section-padding bg-[var(--color-paper)]">
+    <section className="blog-theme section-padding bg-[#F5F1E8]">
       <div className="container-custom">
-        {/* Header */}
-        <div className="max-w-3xl mb-8">
-          <p className="editorial-eyebrow mb-2">Knowledge Hub &amp; Editorial</p>
-          <h1 className="heading-display mb-3">Our Latest Blogs</h1>
-          <p className="text-[var(--color-muted)]">
+        {/* Deep Navy Header Banner (60% #142B45) */}
+        <div className="rounded-xl bg-[#142B45] text-[#F5F1E8] p-6 sm:p-10 mb-8 border border-[#263B50]">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D8D0C2] mb-2">
+            Knowledge Hub &amp; Editorial
+          </p>
+          <h1 className="!text-[#F5F1E8] font-semibold mb-3">Our Latest Blogs</h1>
+          <p className="text-[#D8D0C2] max-w-2xl !mb-0">
             In-depth CLAT &amp; AILET preparation strategies, legal reasoning frameworks,
             and curated current affairs analysis.
           </p>
@@ -133,8 +135,8 @@ export default function BlogListingClient({
                   onClick={() => handleCategoryChange(cat)}
                   className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors ${
                     active
-                      ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                      : "bg-[var(--color-surface)] text-[var(--color-ink)] border-[var(--color-border)] hover:border-[var(--color-primary)]"
+                      ? "bg-[#142B45] text-[#F5F1E8] border-[#142B45]"
+                      : "bg-white text-[#142B45] border-[#D8D0C2] hover:border-[#263B50]"
                   }`}
                 >
                   {cat}
@@ -256,7 +258,7 @@ export default function BlogListingClient({
             {data.items.map((post) => (
               <article
                 key={post.id}
-                className="group flex flex-col border border-[var(--color-border)] rounded-lg overflow-hidden bg-[var(--color-paper)] card-hover"
+                className="group flex flex-col border border-[#D8D0C2] rounded-lg overflow-hidden bg-white card-hover"
               >
                 {/* Full-bleed featured image + category badge */}
                 <Link

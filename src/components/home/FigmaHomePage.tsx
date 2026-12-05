@@ -23,6 +23,73 @@ import FacultySection from "@/components/home/FacultySection";
 import ExamOverview from "@/components/home/ExamOverview";
 import { currentAffairsArticles } from "@/lib/current-affairs-articles";
 import { BUSINESS_CONTACT } from "@/lib/site-details";
+import type { BlogListItem } from "@/lib/blog/types";
+
+const targetExams = [
+  {
+    name: "CLAT",
+    subtitle: "24+ National Law Universities",
+    description: "Passage-based comprehension, legal reasoning, current affairs, logical reasoning, and quantitative techniques.",
+    href: "/exam/clat",
+  },
+  {
+    name: "AILET",
+    subtitle: "NLU Delhi",
+    description: "Dedicated preparation for English, Current Affairs & GK, and analytical/critical Logical Reasoning.",
+    href: "/exam/ailet",
+  },
+  {
+    name: "SLAT",
+    subtitle: "Symbiosis Law Schools",
+    description: "Speed and accuracy drills for Logical, Legal, Analytical Reasoning, Reading Comprehension, and GK.",
+    href: "/exam/slat",
+  },
+  {
+    name: "LNAT",
+    subtitle: "Global & Indian Law Schools",
+    description: "Critical reading comprehension and structured argumentative essay coaching for LNAT aspirants.",
+    href: "/exam/lnat",
+  },
+  {
+    name: "MAH-CET",
+    subtitle: "5-Year & 3-Year LL.B.",
+    description: "Targeted Maharashtra Law CET practice across Legal Aptitude, GK, Logical Reasoning, English, and Maths.",
+    href: "/exam/mah-cet-law",
+  },
+  {
+    name: "NMIMS-LAT",
+    subtitle: "NMIMS School of Law",
+    description: "Focused sectional training for Verbal Reasoning, Legal Reasoning, Logical Reasoning, GK, and Quantitative Skills.",
+    href: "/exam/nmims-lat",
+  },
+];
+
+const freeResourcesOfferings = [
+  {
+    title: "Mock Tests",
+    description: "Full-length and sectional CLAT & AILET mock tests with detailed performance analytics.",
+    href: "/mock-tests",
+    cta: "Attempt free mocks",
+  },
+  {
+    title: "Previous Year Question Papers",
+    description: "Solved past-year papers with trend analysis and official answer-key explanations.",
+    href: "/mock-tests",
+    cta: "Explore past papers",
+  },
+  {
+    title: "Current Affairs",
+    description: "Daily CLAT-focused current affairs digests, legal news, and static GK linkages.",
+    href: "/current-affairs",
+    cta: "Read current affairs",
+  },
+  {
+    title: "Notes & Study Material",
+    description: "Curated legal reasoning compendiums, reading comprehension guides, and revision notes.",
+    href: "/courses",
+    cta: "Browse study notes",
+  },
+];
 
 const pathways = [
   {
@@ -325,7 +392,11 @@ function HeroExamStat({
   );
 }
 
-export default function FigmaHomePage() {
+export default function FigmaHomePage({
+  latestBlogs = [],
+}: {
+  latestBlogs?: BlogListItem[];
+}) {
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
@@ -553,14 +624,56 @@ export default function FigmaHomePage() {
         </div>
       </section>
 
+      {/* 2. Exams we prepare you for */}
+      <section className="section-padding bg-[var(--color-paper)] border-t border-[var(--color-border)]" id="exams">
+        <div className="editorial-container">
+          <div className="editorial-section-heading">
+            <div>
+              <p className="editorial-eyebrow">Target Law Entrances</p>
+              <h2>Exams we prepare you for</h2>
+            </div>
+            <p>
+              Structured guidance across India&apos;s premier undergraduate law entrance examinations.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
+            {targetExams.map((exam) => (
+              <Link
+                key={exam.name}
+                href={exam.href}
+                className="card card-hover flex flex-col justify-between gap-3 no-underline"
+              >
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                    {exam.subtitle}
+                  </span>
+                  <h3 className="!text-xl font-semibold text-[var(--color-primary)] mt-1 mb-2">
+                    {exam.name}
+                  </h3>
+                  <p className="text-sm text-[var(--color-muted)] !mb-0">
+                    {exam.description}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] mt-2">
+                  Explore {exam.name} <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Courses (Learning Mode: Offline & Online) */}
+      <ExamOverview />
+
       <section className="editorial-programs" id="programs">
         <div className="editorial-container editorial-programs__content">
           <div className="editorial-programs__header">
             <div className="editorial-programs__heading">
-              <p className="editorial-eyebrow">Delhi Law School · CLAT and AILET preparation</p>
+              <p className="editorial-eyebrow">Courses · Offline &amp; Online Learning Modes</p>
               <h2>Prepare for CLAT and AILET with the right support.</h2>
               <p>
-                Explore courses, faculty, batches, and practice resources for your law-entrance journey.
+                Choose between Classroom (Offline) batches in Delhi or Live Interactive Online batches from anywhere.
               </p>
             </div>
             <div className="editorial-programs__actions">
@@ -592,56 +705,56 @@ export default function FigmaHomePage() {
         </div>
       </section>
 
-      <section className="editorial-approach" id="approach">
+      {/* 4. What we offer (Free Resources) */}
+      <section className="editorial-reading" id="free-resources">
         <div className="editorial-container">
-          <div className="editorial-approach__header">
+          <div className="editorial-section-heading">
             <div>
-              <p className="editorial-eyebrow">Why Delhi Law School</p>
-              <h2>Why Students Choose Delhi Law School for CLAT</h2>
+              <p className="editorial-eyebrow">What we offer · Free Resources</p>
+              <h2>Mock tests, previous year papers, current affairs &amp; notes.</h2>
+              <p>
+                Access high-yield practice material curated by our NLU faculty at zero cost.
+              </p>
             </div>
-            <div className="editorial-approach__copy">
-              {/* <p>
-                CLAT preparation can become difficult to manage when resources
-                are scattered and there is no clear plan. A structured schedule,
-                focused practice, and faculty feedback can help you stay on track.
-              </p> */}
-              {/* <Link href="/about" className="editorial-text-link">
-                Learn about our approach <ArrowRight size={14} aria-hidden="true" />
-              </Link> */}
-            </div>
+            <Link href="/mock-tests" className="editorial-text-link">
+              Access all free resources <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </div>
-
-          <ol className="editorial-approach__steps">
-            {approachSteps.map((step, index) => (
-              <li className="editorial-approach__step" key={step.title}>
-                <span className="editorial-approach__marker" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <article className="editorial-approach__card">
-                  <p className="editorial-approach__step-label">
-                    Step {index + 1}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+            {freeResourcesOfferings.map((res) => (
+              <Link
+                key={res.title}
+                href={res.href}
+                className="card card-hover flex flex-col justify-between gap-3 no-underline"
+              >
+                <div>
+                  <h3 className="!text-lg font-semibold text-[var(--color-primary)] mb-2">
+                    {res.title}
+                  </h3>
+                  <p className="text-sm text-[var(--color-muted)] !mb-0">
+                    {res.description}
                   </p>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
-                </article>
-              </li>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] mt-2">
+                  {res.cta} <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </Link>
             ))}
-          </ol>
+          </div>
         </div>
       </section>
 
-      <ExamOverview />
-
-      <section className="editorial-method" id="method">
+      {/* 5. Your Journey: From Class 12 to Courtroom */}
+      <section className="editorial-method" id="journey">
         <div className="editorial-container">
           <div className="editorial-method__heading">
             <div>
-              <p className="editorial-eyebrow">Teaching Methodology</p>
-              <h2>A rhythm for meaningful progress.</h2>
+              <p className="editorial-eyebrow">Your Journey: From Class 12 to Courtroom</p>
+              <h2>A clear pathway from school to top National Law Universities.</h2>
             </div>
             <p>
-              Less scattered effort. More purposeful learning. A simple cycle
-              to return to, whenever you are in your preparation.
+              Less scattered effort. More purposeful learning. Every stage from foundation
+              concepts to NLU admission and legal practice.
             </p>
           </div>
           <div className="editorial-habits">
@@ -666,6 +779,7 @@ export default function FigmaHomePage() {
 
       <FacultySection />
 
+      {/* 6. Results and student reviews */}
       <section className="editorial-success" aria-labelledby="student-success-heading">
         <div className="editorial-container">
           <div className="editorial-section-heading">
@@ -701,71 +815,70 @@ export default function FigmaHomePage() {
         </div>
       </section>
 
-      <section className="editorial-reading" id="reading-room">
-        <div className="editorial-container">
-          <div className="editorial-section-heading">
-            <div>
-              <p className="editorial-eyebrow">Free resources and study material</p>
-              <h2>Explore CLAT resources and keep learning.</h2>
-              <p>Start with mock tests, exam information, and current affairs. Enrolled students can review course study-material details with an advisor.</p>
-              <Link href="/courses" className="editorial-text-link">
-                Course study-material details <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-            <Link href="/current-affairs" className="editorial-text-link">
-              View current affairs <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="editorial-reading-grid">
-            {readingRoom.map((article) => (
-              <article className="editorial-article" key={article.title}>
-                <Link href={article.href} className="editorial-article__image">
-                  <Image src={article.image} alt={article.alt} fill sizes="(max-width: 700px) 100vw, 33vw" />
-                </Link>
-                <div className="editorial-article__body">
-                  <p className="editorial-eyebrow">{article.category}</p>
-                  <h3><Link href={article.href}>{article.title}</Link></h3>
-                  <p>{article.excerpt}</p>
-                  <Link href={article.href} className="editorial-text-link">
-                    Read the guide <ArrowRight size={13} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* 7. Latest from the blog */}
       <section className="editorial-reading editorial-blog" aria-labelledby="editorial-blog-title">
         <div className="editorial-container">
           <div className="editorial-section-heading">
             <div>
-              <p className="editorial-eyebrow">From current affairs</p>
-              <h2 id="editorial-blog-title">CLAT-focused reads to keep you informed.</h2>
-              <p>Explore current-affairs articles selected from our study archive.</p>
+              <p className="editorial-eyebrow">Latest from the blog</p>
+              <h2 id="editorial-blog-title">Insights, strategies &amp; CLAT guides.</h2>
+              <p>Explore our latest published articles for law entrance preparation.</p>
             </div>
-            <Link href="/current-affairs" className="editorial-text-link">
-              Browse all current affairs <ArrowRight size={14} aria-hidden="true" />
+            <Link href="/blog" className="editorial-text-link">
+              View all blog posts <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
           <div className="editorial-reading-grid">
-            {recentBlogPosts.map((article, index) => (
+            {(latestBlogs.length > 0
+              ? latestBlogs.map((post) => ({
+                  id: post.id,
+                  category: post.category,
+                  date: post.publishedAt
+                    ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "Recent",
+                  title: post.title,
+                  excerpt: post.metaDesc,
+                  href: `/blog/${post.slug}`,
+                  image:
+                    post.coverImage ||
+                    "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
+                  alt: post.title,
+                }))
+              : recentBlogPosts.map((article, index) => ({
+                  id: article.id,
+                  category: article.category,
+                  date: article.date,
+                  title: article.title,
+                  excerpt: article.excerpt,
+                  href: "/blog",
+                  image: recentBlogImages[index].image,
+                  alt: recentBlogImages[index].alt,
+                }))
+            ).map((article) => (
               <article className="editorial-article" key={article.id}>
-                <Link href="/current-affairs" className="editorial-article__image">
-                  <Image
-                    src={recentBlogImages[index].image}
-                    alt={recentBlogImages[index].alt}
-                    fill
-                    sizes="(max-width: 700px) 100vw, 33vw"
+                <Link href={article.href} className="editorial-article__image">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={article.image}
+                    alt={article.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
                   />
                 </Link>
                 <div className="editorial-article__body">
                   <p className="editorial-eyebrow">{article.category}</p>
                   <time className="editorial-blog__date">{article.date}</time>
-                  <h3><Link href="/current-affairs">{article.title}</Link></h3>
+                  <h3>
+                    <Link href={article.href}>{article.title}</Link>
+                  </h3>
                   <p>{article.excerpt}</p>
-                  <Link href="/current-affairs" className="editorial-text-link">
-                    Explore current affairs <ArrowRight size={13} aria-hidden="true" />
+                  <Link href={article.href} className="editorial-text-link">
+                    Read article <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
               </article>

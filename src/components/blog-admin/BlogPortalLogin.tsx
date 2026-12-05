@@ -48,8 +48,8 @@ export default function BlogPortalLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-surface)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[var(--color-paper)] border border-[var(--color-border)] rounded-xl p-7 sm:p-8 shadow-sm">
+    <div className="blog-theme min-h-screen bg-[#F5F1E8] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white border border-[#D8D0C2] rounded-xl p-7 sm:p-8 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-lg bg-[var(--color-primary)] text-white flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />

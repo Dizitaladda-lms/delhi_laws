@@ -60,7 +60,7 @@ export default function ArticleClient({
   };
 
   return (
-    <article className="bg-[var(--color-paper)]">
+    <article className="blog-theme bg-[#F5F1E8]">
       {/* Draft Banner when previewed by Admin/SEO Admin */}
       {article.status === "draft" && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 py-2.5 px-4 text-center text-sm font-medium">
@@ -70,19 +70,19 @@ export default function ArticleClient({
       )}
 
       {/* Article Header */}
-      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-8 sm:py-12">
+      <header className="border-b border-[#263B50] bg-[#142B45] text-[#F5F1E8] py-8 sm:py-12">
         <div className="container-custom max-w-5xl">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-5">
-            <ol className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted)]">
+            <ol className="flex flex-wrap items-center gap-2 text-xs text-[#D8D0C2]">
               <li>
-                <Link href="/" className="hover:text-[var(--color-primary)]">
+                <Link href="/" className="hover:text-white">
                   Home
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/blog" className="hover:text-[var(--color-primary)]">
+                <Link href="/blog" className="hover:text-white">
                   Blog
                 </Link>
               </li>
@@ -90,13 +90,13 @@ export default function ArticleClient({
               <li>
                 <Link
                   href={`/blog?category=${encodeURIComponent(article.category)}`}
-                  className="hover:text-[var(--color-primary)]"
+                  className="hover:text-white"
                 >
                   {article.category}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li className="text-[var(--color-primary)] font-medium truncate max-w-[220px] sm:max-w-xs">
+              <li className="text-[#F5F1E8] font-medium truncate max-w-[220px] sm:max-w-xs">
                 {article.title}
               </li>
             </ol>
@@ -104,17 +104,17 @@ export default function ArticleClient({
 
           {/* Category Badge */}
           <div className="mb-4">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-primary)] text-white">
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#263B50] text-[#F5F1E8] border border-[#D8D0C2]/30">
               {article.category}
             </span>
           </div>
 
           {/* Single H1 */}
-          <h1 className="heading-display mb-5">{article.title}</h1>
+          <h1 className="!text-[#F5F1E8] font-semibold mb-5">{article.title}</h1>
 
           {/* Meta row */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--color-muted)]">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-ink)]">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#D8D0C2]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#F5F1E8]">
               <User className="w-4 h-4" aria-hidden="true" />
               {article.author}
             </span>

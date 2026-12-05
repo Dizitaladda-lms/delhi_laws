@@ -71,15 +71,15 @@ export default function AdminBlogShell({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#111111] text-white">
-      <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+    <div className="flex flex-col h-full bg-[#142B45] text-[#F5F1E8]">
+      <div className="px-5 py-5 border-b border-[#263B50] flex items-center justify-between">
         <Link href={basePath} className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-md bg-white text-[#111111] flex items-center justify-center font-bold text-sm">
+          <div className="w-8 h-8 rounded-md bg-[#F5F1E8] text-[#142B45] flex items-center justify-center font-bold text-sm">
             DL
           </div>
           <div>
-            <p className="text-sm font-semibold leading-tight">{BLOG_CONFIG.brandName}</p>
-            <p className="text-[11px] text-neutral-400 uppercase tracking-wider">
+            <p className="text-sm font-semibold leading-tight text-[#F5F1E8]">{BLOG_CONFIG.brandName}</p>
+            <p className="text-[11px] text-[#D8D0C2] uppercase tracking-wider">
               Blog &amp; SEO Studio
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function AdminBlogShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1 text-neutral-400 hover:text-white"
+          className="lg:hidden p-1 text-[#D8D0C2] hover:text-white"
           aria-label="Close sidebar"
         >
           <X className="w-5 h-5" />
@@ -104,8 +104,8 @@ export default function AdminBlogShell({
               onClick={() => setMobileOpen(false)}
               className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
                 item.active
-                  ? "bg-white text-[#111111]"
-                  : "text-neutral-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-[#F5F1E8] text-[#142B45]"
+                  : "text-[#D8D0C2] hover:bg-[#263B50] hover:text-[#F5F1E8]"
               }`}
             >
               <span className="inline-flex items-center gap-2.5">
@@ -116,8 +116,8 @@ export default function AdminBlogShell({
                 <span
                   className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                     item.active
-                      ? "bg-[#111111] text-white"
-                      : "bg-white/15 text-neutral-200"
+                      ? "bg-[#142B45] text-[#F5F1E8]"
+                      : "bg-[#263B50] text-[#F5F1E8]"
                   }`}
                 >
                   {articleCount}
@@ -127,14 +127,14 @@ export default function AdminBlogShell({
           );
         })}
 
-        <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
-          <p className="px-3 pb-1 text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
+        <div className="pt-4 mt-4 border-t border-[#263B50] space-y-1">
+          <p className="px-3 pb-1 text-[11px] uppercase tracking-wider text-[#D8D0C2]/70 font-semibold">
             Public &amp; SEO
           </p>
           <Link
             href="/blog"
             target="_blank"
-            className="flex items-center justify-between px-3 py-2 rounded-md text-sm text-neutral-300 hover:bg-white/10 hover:text-white"
+            className="flex items-center justify-between px-3 py-2 rounded-md text-sm text-[#D8D0C2] hover:bg-[#263B50] hover:text-[#F5F1E8]"
           >
             <span className="inline-flex items-center gap-2.5">
               <Globe className="w-4 h-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function AdminBlogShell({
             href="/sitemap.xml"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between px-3 py-2 rounded-md text-sm text-neutral-300 hover:bg-white/10 hover:text-white"
+            className="flex items-center justify-between px-3 py-2 rounded-md text-sm text-[#D8D0C2] hover:bg-[#263B50] hover:text-[#F5F1E8]"
           >
             <span className="inline-flex items-center gap-2.5">
               <FileText className="w-4 h-4" aria-hidden="true" />
@@ -157,16 +157,16 @@ export default function AdminBlogShell({
         </div>
       </nav>
 
-      <div className="p-4 border-t border-white/10 space-y-3">
+      <div className="p-4 border-t border-[#263B50] space-y-3">
         <div className="px-2">
-          <p className="text-xs font-medium text-white truncate">{userName}</p>
-          <p className="text-[11px] text-neutral-400 uppercase">{userRole}</p>
+          <p className="text-xs font-medium text-[#F5F1E8] truncate">{userName}</p>
+          <p className="text-[11px] text-[#D8D0C2] uppercase">{userRole}</p>
         </div>
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium bg-[#263B50] hover:bg-[#263B50]/80 text-[#F5F1E8] transition-colors disabled:opacity-50"
         >
           <LogOut className="w-4 h-4" aria-hidden="true" />
           {loggingOut ? "Signing out..." : "Logout"}
@@ -176,7 +176,7 @@ export default function AdminBlogShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-[var(--color-surface)]">
+    <div className="blog-theme min-h-screen flex bg-[#F5F1E8]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 flex-shrink-0 sticky top-0 h-screen">
         {sidebarContent}
