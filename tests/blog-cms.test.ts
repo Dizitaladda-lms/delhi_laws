@@ -237,7 +237,22 @@ describe("Blog / CMS System — End-to-End API, Security & SEO", () => {
     const updatedJson = await updateRes.json();
     assert.equal(updatedJson.data.article.title, "Updated CLAT Mock Strategy Guide");
 
-    // 6. Pagination (9 posts per page)
+    // 6. Pagination (9 posts per page) — seed 10 published posts inside test
+    for (let i = 1; i <= 10; i += 1) {
+      await createBlogApi(
+        new NextRequest("http://localhost:3000/api/blogs/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: seoHeader },
+          body: JSON.stringify({
+            title: `Pagination Test Article ${i}`,
+            slug: `pagination-test-article-${i}`,
+            content: `<p>Pagination test body content for article number ${i}.</p>`,
+            category: "CLAT preparation",
+            status: "published",
+          }),
+        })
+      );
+    }
     const page1Res = await listBlogsApi(
       new NextRequest("http://localhost:3000/api/blogs/all?page=1&limit=9")
     );

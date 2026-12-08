@@ -824,62 +824,61 @@ export default function FigmaHomePage({
               View all blog posts <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
-          <div className="editorial-reading-grid">
-            {(latestBlogs.length > 0
-              ? latestBlogs.map((post) => ({
-                  id: post.id,
-                  category: post.category,
-                  date: post.publishedAt
-                    ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })
-                    : "Recent",
-                  title: post.title,
-                  excerpt: post.metaDesc,
-                  href: `/blog/${post.slug}`,
-                  image:
-                    post.coverImage ||
-                    "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
-                  alt: post.title,
-                }))
-              : recentBlogPosts.map((article, index) => ({
-                  id: article.id,
-                  category: article.category,
-                  date: article.date,
-                  title: article.title,
-                  excerpt: article.excerpt,
-                  href: "/blog",
-                  image: recentBlogImages[index].image,
-                  alt: recentBlogImages[index].alt,
-                }))
-            ).map((article) => (
-              <article className="editorial-article" key={article.id}>
-                <Link href={article.href} className="editorial-article__image">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={article.image}
-                    alt={article.alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
-                <div className="editorial-article__body">
-                  <p className="editorial-eyebrow">{article.category}</p>
-                  <time className="editorial-blog__date">{article.date}</time>
-                  <h3>
-                    <Link href={article.href}>{article.title}</Link>
-                  </h3>
-                  <p>{article.excerpt}</p>
-                  <Link href={article.href} className="editorial-text-link">
-                    Read article <ArrowRight size={13} aria-hidden="true" />
+          {latestBlogs.length === 0 ? (
+            <div className="card text-center py-10 mt-6">
+              <p className="text-sm text-[var(--color-muted)] !mb-3">
+                No blog articles published yet.
+              </p>
+              <Link href="/blog" className="editorial-text-link justify-center">
+                Visit Blog <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <div className="editorial-reading-grid">
+              {latestBlogs.map((post) => ({
+                id: post.id,
+                category: post.category,
+                date: post.publishedAt
+                  ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Recent",
+                title: post.title,
+                excerpt: post.metaDesc,
+                href: `/blog/${post.slug}`,
+                image:
+                  post.coverImage ||
+                  "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80",
+                alt: post.title,
+              })).map((article) => (
+                <article className="editorial-article" key={article.id}>
+                  <Link href={article.href} className="editorial-article__image">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={article.image}
+                      alt={article.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
                   </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="editorial-article__body">
+                    <p className="editorial-eyebrow">{article.category}</p>
+                    <time className="editorial-blog__date">{article.date}</time>
+                    <h3>
+                      <Link href={article.href}>{article.title}</Link>
+                    </h3>
+                    <p>{article.excerpt}</p>
+                    <Link href={article.href} className="editorial-text-link">
+                      Read article <ArrowRight size={13} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
