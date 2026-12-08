@@ -34,6 +34,14 @@ export const metadata: Metadata = {
   authors: [{ name: BUSINESS_NAME }],
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/logo.jpeg" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
