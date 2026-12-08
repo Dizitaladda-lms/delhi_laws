@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { BLOG_CONFIG } from "./config";
 import {
@@ -9,7 +7,6 @@ import {
   sanitizePlainText,
   slugify,
 } from "./sanitize";
-import { SEED_BLOG_ARTICLES } from "./seed-data";
 import type {
   BlogArticle,
   BlogCreateInput,
@@ -18,9 +15,6 @@ import type {
   BlogUpdateInput,
   PaginatedBlogs,
 } from "./types";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "blogs.json");
 
 interface CacheEntry<T> {
   value: T;
@@ -50,49 +44,24 @@ export function invalidateBlogCache(): void {
   blogCache.clear();
 }
 
-// ---------------------------------------------------------------------------
-// File-backed fallback store (used when DATABASE_URL is not configured/reachable)
-// ---------------------------------------------------------------------------
-let memoryFallbackArticles: BlogArticle[] | null = null;
+// In-memory store ONLY for automated unit tests (when BLOG_USE_MEMORY_STORE === "true")
+let testMemoryArticles: BlogArticle[] = [];
 
-function readFallbackArticles(): BlogArticle[] {
-  if (memoryFallbackArticles) return memoryFallbackArticles;
-  try {
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, "utf-8");
-      const parsed = JSON.parse(raw) as BlogArticle[];
-      if (Array.isArray(parsed)) {
-        memoryFallbackArticles = parsed;
-        return memoryFallbackArticles;
-      }
-    }
-  } catch {
-    // Ignore FS read error and fall back to seed data
-  }
-  memoryFallbackArticles = SEED_BLOG_ARTICLES.map((a) => ({ ...a }));
-  writeFallbackArticles(memoryFallbackArticles);
-  return memoryFallbackArticles;
-}
-
-function writeFallbackArticles(articles: BlogArticle[]): void {
-  memoryFallbackArticles = articles;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(articles, null, 2), "utf-8");
-  } catch {
-    // Read-only filesystem (e.g. serverless); keep in-memory copy
-  }
+function useTestMemoryStore(): boolean {
+  return process.env.BLOG_USE_MEMORY_STORE === "true";
 }
 
 export function resetFallbackStoreForTests(): void {
-  memoryFallbackArticles = SEED_BLOG_ARTICLES.map((a) => ({ ...a }));
+  testMemoryArticles = [];
   invalidateBlogCache();
 }
 
-function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+function assertDatabaseConfigured(): void {
+  if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()) {
+    throw new Error(
+      "Neon PostgreSQL DATABASE_URL is not configured in environment variables."
+    );
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -106,7 +75,10 @@ function mapPrismaPostToArticle(row: any): BlogArticle {
     content: row.content,
     metaTitle: row.metaTitle || row.title,
     metaDesc: row.metaDesc || row.excerpt || "",
-    keywords: Array.isArray(row.keywords) && row.keywords.length > 0 ? row.keywords : row.tags || [],
+    keywords:
+      Array.isArray(row.keywords) && row.keywords.length > 0
+        ? row.keywords
+        : row.tags || [],
     category: row.category,
     publisher: row.publisher || BLOG_CONFIG.defaultPublisher,
     author: row.author || BLOG_CONFIG.defaultAuthor,
@@ -147,28 +119,24 @@ async function ensureUniqueSlug(desiredSlug: string, excludeId?: string): Promis
   let candidate = base;
   let counter = 2;
 
-  if (isDatabaseConfigured()) {
-    try {
-      while (true) {
-        const existing = await prisma.blogPost.findUnique({
-          where: { slug: candidate },
-          select: { id: true },
-        });
-        if (!existing || existing.id === excludeId) return candidate;
-        candidate = `${base}-${counter}`;
-        counter += 1;
-      }
-    } catch {
-      // Fall through to fallback
+  if (useTestMemoryStore()) {
+    while (testMemoryArticles.some((a) => a.slug === candidate && a.id !== excludeId)) {
+      candidate = `${base}-${counter}`;
+      counter += 1;
     }
+    return candidate;
   }
 
-  const articles = readFallbackArticles();
-  while (articles.some((a) => a.slug === candidate && a.id !== excludeId)) {
+  assertDatabaseConfigured();
+  while (true) {
+    const existing = await prisma.blogPost.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!existing || existing.id === excludeId) return candidate;
     candidate = `${base}-${counter}`;
     counter += 1;
   }
-  return candidate;
 }
 
 export interface ListBlogsOptions {
@@ -194,133 +162,140 @@ export async function listBlogs(options: ListBlogsOptions = {}): Promise<Paginat
   const cached = getCached<PaginatedBlogs>(cacheKey);
   if (cached) return cached;
 
-  if (isDatabaseConfigured()) {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = {};
-      if (effectiveStatus !== "all") {
-        where.status = effectiveStatus;
-      }
-      if (category && category !== "All") {
-        where.category = category;
-      }
-      if (search) {
-        where.OR = [
-          { title: { contains: search, mode: "insensitive" } },
-          { metaDesc: { contains: search, mode: "insensitive" } },
-          { slug: { contains: search, mode: "insensitive" } },
-        ];
-      }
-
-      const [total, rows, catRows] = await Promise.all([
-        prisma.blogPost.count({ where }),
-        prisma.blogPost.findMany({
-          where,
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            excerpt: true,
-            metaTitle: true,
-            metaDesc: true,
-            keywords: true,
-            tags: true,
-            category: true,
-            publisher: true,
-            author: true,
-            authorImage: true,
-            coverImage: true,
-            featuredImage: true,
-            ogTitle: true,
-            ogDesc: true,
-            ogImage: true,
-            canonicalUrl: true,
-            schema: true,
-            status: true,
-            isPublished: true,
-            readTime: true,
-            views: true,
-            publishedAt: true,
-            createdAt: true,
-            updatedAt: true,
-          },
-          orderBy: [{ publishedAt: sort === "oldest" ? "asc" : "desc" }, { createdAt: sort === "oldest" ? "asc" : "desc" }],
-          skip: (page - 1) * limit,
-          take: limit,
-        }),
-        prisma.blogPost.findMany({
-          where: includeDrafts ? {} : { status: "published" },
-          select: { category: true },
-          distinct: ["category"],
-        }),
-      ]);
-
-      const items: BlogListItem[] = rows.map((row) =>
-        toListItem(mapPrismaPostToArticle({ ...row, content: "" }))
-      );
-      const totalPages = Math.max(1, Math.ceil(total / limit));
-      const result: PaginatedBlogs = {
-        items,
-        total,
-        page,
-        limit,
-        totalPages,
-        hasPrev: page > 1,
-        hasNext: page < totalPages,
-        categories: catRows.map((c) => c.category),
-      };
-      setCached(cacheKey, result);
-      return result;
-    } catch {
-      // Fallback to local store
+  if (useTestMemoryStore()) {
+    let articles = [...testMemoryArticles];
+    const categories = Array.from(
+      new Set(
+        articles
+          .filter((a) => includeDrafts || a.status === "published")
+          .map((a) => a.category)
+      )
+    );
+    if (effectiveStatus !== "all") {
+      articles = articles.filter((a) => a.status === effectiveStatus);
     }
+    if (category && category !== "All") {
+      articles = articles.filter((a) => a.category.toLowerCase() === category.toLowerCase());
+    }
+    if (search) {
+      const q = search.toLowerCase();
+      articles = articles.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.metaDesc.toLowerCase().includes(q) ||
+          a.slug.toLowerCase().includes(q) ||
+          a.category.toLowerCase().includes(q)
+      );
+    }
+    articles.sort((a, b) => {
+      const da = new Date(a.publishedAt || a.createdAt).getTime();
+      const db = new Date(b.publishedAt || b.createdAt).getTime();
+      return sort === "oldest" ? da - db : db - da;
+    });
+    const total = articles.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const result: PaginatedBlogs = {
+      items: articles.slice((page - 1) * limit, page * limit).map(toListItem),
+      total,
+      page,
+      limit,
+      totalPages,
+      hasPrev: page > 1,
+      hasNext: page < totalPages,
+      categories,
+    };
+    setCached(cacheKey, result);
+    return result;
   }
 
-  let articles = readFallbackArticles();
-  const categories = Array.from(
-    new Set(
-      articles
-        .filter((a) => includeDrafts || a.status === "published")
-        .map((a) => a.category)
-    )
-  );
+  if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()) {
+    return {
+      items: [],
+      total: 0,
+      page,
+      limit,
+      totalPages: 1,
+      hasPrev: false,
+      hasNext: false,
+      categories: [],
+    };
+  }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const where: any = {};
   if (effectiveStatus !== "all") {
-    articles = articles.filter((a) => a.status === effectiveStatus);
+    where.status = effectiveStatus;
   }
   if (category && category !== "All") {
-    articles = articles.filter((a) => a.category.toLowerCase() === category.toLowerCase());
+    where.category = category;
   }
   if (search) {
-    const q = search.toLowerCase();
-    articles = articles.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.metaDesc.toLowerCase().includes(q) ||
-        a.slug.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q)
-    );
+    where.OR = [
+      { title: { contains: search, mode: "insensitive" } },
+      { metaDesc: { contains: search, mode: "insensitive" } },
+      { slug: { contains: search, mode: "insensitive" } },
+    ];
   }
 
-  articles = [...articles].sort((a, b) => {
-    const da = new Date(a.publishedAt || a.createdAt).getTime();
-    const db = new Date(b.publishedAt || b.createdAt).getTime();
-    return sort === "oldest" ? da - db : db - da;
-  });
+  const [total, rows, catRows] = await Promise.all([
+    prisma.blogPost.count({ where }),
+    prisma.blogPost.findMany({
+      where,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        excerpt: true,
+        metaTitle: true,
+        metaDesc: true,
+        keywords: true,
+        tags: true,
+        category: true,
+        publisher: true,
+        author: true,
+        authorImage: true,
+        coverImage: true,
+        featuredImage: true,
+        ogTitle: true,
+        ogDesc: true,
+        ogImage: true,
+        canonicalUrl: true,
+        schema: true,
+        status: true,
+        isPublished: true,
+        readTime: true,
+        views: true,
+        publishedAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: [
+        { publishedAt: sort === "oldest" ? "asc" : "desc" },
+        { createdAt: sort === "oldest" ? "asc" : "desc" },
+      ],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.blogPost.findMany({
+      where: includeDrafts ? {} : { status: "published" },
+      select: { category: true },
+      distinct: ["category"],
+    }),
+  ]);
 
-  const total = articles.length;
+  const items: BlogListItem[] = rows.map((row) =>
+    toListItem(mapPrismaPostToArticle({ ...row, content: "" }))
+  );
   const totalPages = Math.max(1, Math.ceil(total / limit));
-  const paged = articles.slice((page - 1) * limit, page * limit).map(toListItem);
-
   const result: PaginatedBlogs = {
-    items: paged,
+    items,
     total,
     page,
     limit,
     totalPages,
     hasPrev: page > 1,
     hasNext: page < totalPages,
-    categories,
+    categories: catRows.map((c) => c.category),
   };
   setCached(cacheKey, result);
   return result;
@@ -335,37 +310,37 @@ export async function getBlogBySlug(
   const cached = getCached<BlogArticle | null>(cacheKey);
   if (cached !== null) return cached;
 
-  if (isDatabaseConfigured()) {
-    try {
-      const row = await prisma.blogPost.findUnique({ where: { slug: cleanSlug } });
-      if (!row) return null;
-      const article = mapPrismaPostToArticle(row);
-      if (!includeDrafts && article.status !== "published") return null;
-      setCached(cacheKey, article);
-      return article;
-    } catch {
-      // Fallback
-    }
+  if (useTestMemoryStore()) {
+    const found = testMemoryArticles.find((a) => a.slug === cleanSlug);
+    if (!found) return null;
+    if (!includeDrafts && found.status !== "published") return null;
+    setCached(cacheKey, found);
+    return found;
   }
 
-  const found = readFallbackArticles().find((a) => a.slug === cleanSlug);
-  if (!found) return null;
-  if (!includeDrafts && found.status !== "published") return null;
-  setCached(cacheKey, found);
-  return found;
+  if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()) {
+    return null;
+  }
+
+  const row = await prisma.blogPost.findUnique({ where: { slug: cleanSlug } });
+  if (!row) return null;
+  const article = mapPrismaPostToArticle(row);
+  if (!includeDrafts && article.status !== "published") return null;
+  setCached(cacheKey, article);
+  return article;
 }
 
 export async function getBlogById(id: string): Promise<BlogArticle | null> {
-  if (isDatabaseConfigured()) {
-    try {
-      const row = await prisma.blogPost.findUnique({ where: { id } });
-      return row ? mapPrismaPostToArticle(row) : null;
-    } catch {
-      // Fallback
-    }
+  if (useTestMemoryStore()) {
+    return testMemoryArticles.find((a) => a.id === id) || null;
   }
 
-  return readFallbackArticles().find((a) => a.id === id) || null;
+  if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()) {
+    return null;
+  }
+
+  const row = await prisma.blogPost.findUnique({ where: { id } });
+  return row ? mapPrismaPostToArticle(row) : null;
 }
 
 export async function createBlog(input: BlogCreateInput): Promise<BlogArticle> {
@@ -391,69 +366,65 @@ export async function createBlog(input: BlogCreateInput): Promise<BlogArticle> {
   const coverImage = input.coverImage ? sanitizePlainText(input.coverImage) : null;
   const readTime = estimateReadTime(cleanContent);
 
-  if (isDatabaseConfigured()) {
-    try {
-      const created = await prisma.blogPost.create({
-        data: {
-          title: cleanTitle,
-          slug: uniqueSlug,
-          content: cleanContent,
-          excerpt: metaDesc,
-          metaTitle,
-          metaDesc,
-          keywords,
-          tags: keywords,
-          category,
-          publisher,
-          author,
-          coverImage,
-          featuredImage: coverImage,
-          ogTitle: input.ogTitle ? sanitizePlainText(input.ogTitle) : null,
-          ogDesc: input.ogDesc ? sanitizePlainText(input.ogDesc) : null,
-          ogImage: input.ogImage ? sanitizePlainText(input.ogImage) : null,
-          canonicalUrl: input.canonicalUrl ? sanitizePlainText(input.canonicalUrl) : null,
-          schema: (input.schema as object) ?? undefined,
-          status,
-          isPublished: status === "published",
-          readTime,
-          publishedAt: publishedAt ? new Date(publishedAt) : null,
-        },
-      });
-      invalidateBlogCache();
-      return mapPrismaPostToArticle(created);
-    } catch {
-      // Fallback
-    }
+  if (useTestMemoryStore()) {
+    const newArticle: BlogArticle = {
+      id: `blog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: cleanTitle,
+      slug: uniqueSlug,
+      content: cleanContent,
+      metaTitle,
+      metaDesc,
+      keywords,
+      category,
+      publisher,
+      author,
+      coverImage,
+      ogTitle: input.ogTitle ? sanitizePlainText(input.ogTitle) : null,
+      ogDesc: input.ogDesc ? sanitizePlainText(input.ogDesc) : null,
+      ogImage: input.ogImage ? sanitizePlainText(input.ogImage) : null,
+      canonicalUrl: input.canonicalUrl ? sanitizePlainText(input.canonicalUrl) : null,
+      schema: (input.schema as Record<string, unknown> | unknown[]) ?? null,
+      status,
+      readTime,
+      views: 0,
+      publishedAt,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    testMemoryArticles = [newArticle, ...testMemoryArticles];
+    invalidateBlogCache();
+    return newArticle;
   }
 
-  const articles = readFallbackArticles();
-  const newArticle: BlogArticle = {
-    id: `blog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    title: cleanTitle,
-    slug: uniqueSlug,
-    content: cleanContent,
-    metaTitle,
-    metaDesc,
-    keywords,
-    category,
-    publisher,
-    author,
-    coverImage,
-    ogTitle: input.ogTitle ? sanitizePlainText(input.ogTitle) : null,
-    ogDesc: input.ogDesc ? sanitizePlainText(input.ogDesc) : null,
-    ogImage: input.ogImage ? sanitizePlainText(input.ogImage) : null,
-    canonicalUrl: input.canonicalUrl ? sanitizePlainText(input.canonicalUrl) : null,
-    schema: (input.schema as Record<string, unknown> | unknown[]) ?? null,
-    status,
-    readTime,
-    views: 0,
-    publishedAt,
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  };
-  writeFallbackArticles([newArticle, ...articles]);
+  assertDatabaseConfigured();
+  const created = await prisma.blogPost.create({
+    data: {
+      title: cleanTitle,
+      slug: uniqueSlug,
+      content: cleanContent,
+      excerpt: metaDesc,
+      metaTitle,
+      metaDesc,
+      keywords,
+      tags: keywords,
+      category,
+      publisher,
+      author,
+      coverImage,
+      featuredImage: coverImage,
+      ogTitle: input.ogTitle ? sanitizePlainText(input.ogTitle) : null,
+      ogDesc: input.ogDesc ? sanitizePlainText(input.ogDesc) : null,
+      ogImage: input.ogImage ? sanitizePlainText(input.ogImage) : null,
+      canonicalUrl: input.canonicalUrl ? sanitizePlainText(input.canonicalUrl) : null,
+      schema: (input.schema as object) ?? undefined,
+      status,
+      isPublished: status === "published",
+      readTime,
+      publishedAt: publishedAt ? new Date(publishedAt) : null,
+    },
+  });
   invalidateBlogCache();
-  return newArticle;
+  return mapPrismaPostToArticle(created);
 }
 
 export async function updateBlog(
@@ -518,133 +489,126 @@ export async function updateBlog(
   const readTime = estimateReadTime(cleanContent);
   const nowIso = new Date().toISOString();
 
-  if (isDatabaseConfigured()) {
-    try {
-      const updated = await prisma.blogPost.update({
-        where: { id },
-        data: {
-          title: cleanTitle,
-          slug: nextSlug,
-          content: cleanContent,
-          excerpt: metaDesc,
-          metaTitle,
-          metaDesc,
-          keywords,
-          tags: keywords,
-          category,
-          publisher,
-          author,
-          coverImage,
-          featuredImage: coverImage,
-          ogTitle:
-            input.ogTitle !== undefined
-              ? input.ogTitle
-                ? sanitizePlainText(input.ogTitle)
-                : null
-              : existing.ogTitle,
-          ogDesc:
-            input.ogDesc !== undefined
-              ? input.ogDesc
-                ? sanitizePlainText(input.ogDesc)
-                : null
-              : existing.ogDesc,
-          ogImage:
-            input.ogImage !== undefined
-              ? input.ogImage
-                ? sanitizePlainText(input.ogImage)
-                : null
-              : existing.ogImage,
-          canonicalUrl:
-            input.canonicalUrl !== undefined
-              ? input.canonicalUrl
-                ? sanitizePlainText(input.canonicalUrl)
-                : null
-              : existing.canonicalUrl,
-          schema:
-            input.schema !== undefined
-              ? ((input.schema as object) ?? undefined)
-              : ((existing.schema as object) ?? undefined),
-          status: nextStatus,
-          isPublished: nextStatus === "published",
-          readTime,
-          publishedAt: nextPublishedAt ? new Date(nextPublishedAt) : null,
-        },
-      });
-      invalidateBlogCache();
-      return mapPrismaPostToArticle(updated);
-    } catch {
-      // Fallback
-    }
+  if (useTestMemoryStore()) {
+    const updatedArticle: BlogArticle = {
+      ...existing,
+      title: cleanTitle,
+      slug: nextSlug,
+      content: cleanContent,
+      metaTitle,
+      metaDesc,
+      keywords,
+      category,
+      publisher,
+      author,
+      coverImage,
+      ogTitle:
+        input.ogTitle !== undefined
+          ? input.ogTitle
+            ? sanitizePlainText(input.ogTitle)
+            : null
+          : existing.ogTitle,
+      ogDesc:
+        input.ogDesc !== undefined
+          ? input.ogDesc
+            ? sanitizePlainText(input.ogDesc)
+            : null
+          : existing.ogDesc,
+      ogImage:
+        input.ogImage !== undefined
+          ? input.ogImage
+            ? sanitizePlainText(input.ogImage)
+            : null
+          : existing.ogImage,
+      canonicalUrl:
+        input.canonicalUrl !== undefined
+          ? input.canonicalUrl
+            ? sanitizePlainText(input.canonicalUrl)
+            : null
+          : existing.canonicalUrl,
+      schema:
+        input.schema !== undefined
+          ? (input.schema as Record<string, unknown> | unknown[] | null)
+          : existing.schema,
+      status: nextStatus,
+      readTime,
+      publishedAt: nextPublishedAt,
+      updatedAt: nowIso,
+    };
+    testMemoryArticles = testMemoryArticles.map((a) =>
+      a.id === id ? updatedArticle : a
+    );
+    invalidateBlogCache();
+    return updatedArticle;
   }
 
-  const articles = readFallbackArticles();
-  const updatedArticle: BlogArticle = {
-    ...existing,
-    title: cleanTitle,
-    slug: nextSlug,
-    content: cleanContent,
-    metaTitle,
-    metaDesc,
-    keywords,
-    category,
-    publisher,
-    author,
-    coverImage,
-    ogTitle:
-      input.ogTitle !== undefined
-        ? input.ogTitle
-          ? sanitizePlainText(input.ogTitle)
-          : null
-        : existing.ogTitle,
-    ogDesc:
-      input.ogDesc !== undefined
-        ? input.ogDesc
-          ? sanitizePlainText(input.ogDesc)
-          : null
-        : existing.ogDesc,
-    ogImage:
-      input.ogImage !== undefined
-        ? input.ogImage
-          ? sanitizePlainText(input.ogImage)
-          : null
-        : existing.ogImage,
-    canonicalUrl:
-      input.canonicalUrl !== undefined
-        ? input.canonicalUrl
-          ? sanitizePlainText(input.canonicalUrl)
-          : null
-        : existing.canonicalUrl,
-    schema:
-      input.schema !== undefined
-        ? (input.schema as Record<string, unknown> | unknown[] | null)
-        : existing.schema,
-    status: nextStatus,
-    readTime,
-    publishedAt: nextPublishedAt,
-    updatedAt: nowIso,
-  };
-
-  writeFallbackArticles(articles.map((a) => (a.id === id ? updatedArticle : a)));
+  assertDatabaseConfigured();
+  const updated = await prisma.blogPost.update({
+    where: { id },
+    data: {
+      title: cleanTitle,
+      slug: nextSlug,
+      content: cleanContent,
+      excerpt: metaDesc,
+      metaTitle,
+      metaDesc,
+      keywords,
+      tags: keywords,
+      category,
+      publisher,
+      author,
+      coverImage,
+      featuredImage: coverImage,
+      ogTitle:
+        input.ogTitle !== undefined
+          ? input.ogTitle
+            ? sanitizePlainText(input.ogTitle)
+            : null
+          : existing.ogTitle,
+      ogDesc:
+        input.ogDesc !== undefined
+          ? input.ogDesc
+            ? sanitizePlainText(input.ogDesc)
+            : null
+          : existing.ogDesc,
+      ogImage:
+        input.ogImage !== undefined
+          ? input.ogImage
+            ? sanitizePlainText(input.ogImage)
+            : null
+          : existing.ogImage,
+      canonicalUrl:
+        input.canonicalUrl !== undefined
+          ? input.canonicalUrl
+            ? sanitizePlainText(input.canonicalUrl)
+            : null
+          : existing.canonicalUrl,
+      schema:
+        input.schema !== undefined
+          ? ((input.schema as object) ?? undefined)
+          : ((existing.schema as object) ?? undefined),
+      status: nextStatus,
+      isPublished: nextStatus === "published",
+      readTime,
+      publishedAt: nextPublishedAt ? new Date(nextPublishedAt) : null,
+    },
+  });
   invalidateBlogCache();
-  return updatedArticle;
+  return mapPrismaPostToArticle(updated);
 }
 
 export async function deleteBlog(id: string): Promise<BlogArticle | null> {
   const existing = await getBlogById(id);
   if (!existing) return null;
 
-  if (isDatabaseConfigured()) {
-    try {
-      await prisma.blogPost.delete({ where: { id } });
-      invalidateBlogCache();
-      return existing;
-    } catch {
-      // Fallback
-    }
+  if (useTestMemoryStore()) {
+    testMemoryArticles = testMemoryArticles.filter((a) => a.id !== id);
+    invalidateBlogCache();
+    return existing;
   }
 
-  const articles = readFallbackArticles();
-  writeFallbackArticles(articles.filter((a) => a.id !== id));
+  assertDatabaseConfigured();
+  await prisma.blogPost.delete({ where: { id } });
   invalidateBlogCache();
   return existing;
 }

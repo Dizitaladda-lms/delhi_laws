@@ -39,6 +39,7 @@ async function makeAuthHeader(role: "admin" | "seoadmin" | "user") {
 describe("Blog / CMS System — End-to-End API, Security & SEO", () => {
   beforeEach(() => {
     delete process.env.DATABASE_URL;
+    process.env.BLOG_USE_MEMORY_STORE = "true";
     resetFallbackStoreForTests();
   });
 
