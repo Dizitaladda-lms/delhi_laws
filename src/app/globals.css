@@ -3545,9 +3545,9 @@ button:not(:disabled):hover,
   z-index: 1;
   background: radial-gradient(
     circle at center,
-    rgba(10, 24, 42, 0.78) 0%,
-    rgba(14, 30, 50, 0.70) 60%,
-    rgba(10, 22, 38, 0.84) 100%
+    rgba(10, 24, 42, 0.72) 0%,
+    rgba(14, 30, 50, 0.65) 55%,
+    rgba(10, 22, 38, 0.80) 100%
   );
 }
 
@@ -3563,13 +3563,10 @@ button:not(:disabled):hover,
   width: 100%;
   margin-inline: auto;
   text-align: center;
-  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
-  background: rgba(14, 30, 50, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(216, 208, 194, 0.25);
-  border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(5, 12, 22, 0.4);
+  padding: clamp(1rem, 3vw, 2rem) 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .editorial-hero__copy--centered .editorial-eyebrow {

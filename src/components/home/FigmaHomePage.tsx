@@ -588,36 +588,6 @@ export default function FigmaHomePage({
             </div>
           </div>
         </div>
-
-        {/* Carousel Controls */}
-        <div className="editorial-hero__carousel-controls">
-          <button
-            type="button"
-            aria-label="Previous hero image"
-            onClick={() => showHeroSlide(activeHeroSlide - 1)}
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <div className="editorial-hero__carousel-dots" aria-label="Choose hero image">
-            {heroSlides.map((slide, index) => (
-              <button
-                key={slide.image}
-                type="button"
-                className={index === activeHeroSlide ? "is-active" : ""}
-                aria-label={`Show image ${index + 1} of ${heroSlides.length}`}
-                aria-pressed={index === activeHeroSlide}
-                onClick={() => showHeroSlide(index)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Next hero image"
-            onClick={() => showHeroSlide(activeHeroSlide + 1)}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
       </section>
 
       {/* 2. Exams we prepare you for */}
