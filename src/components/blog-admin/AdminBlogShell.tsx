@@ -30,7 +30,7 @@ export default function AdminBlogShell({
   articleCount,
   userName = "Admin",
   userRole = "admin",
-  basePath = "/admin/blogs",
+  basePath = "/seo/blogs",
   logoutRedirect = "/login",
 }: AdminBlogShellProps) {
   const pathname = usePathname();
@@ -43,10 +43,7 @@ export default function AdminBlogShell({
       label: "Blog Dashboard",
       href: basePath,
       icon: LayoutDashboard,
-      active:
-        pathname === basePath ||
-        pathname === "/admin/blogs" ||
-        pathname === "/seo/blogs",
+      active: pathname === basePath || pathname === "/seo/blogs",
     },
     {
       label: "Create Article",

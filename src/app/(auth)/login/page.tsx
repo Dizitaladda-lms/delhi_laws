@@ -38,7 +38,7 @@ export default function LoginPage() {
         json.data.user.role === "admin" ||
         json.data.user.role === "seoadmin"
       ) {
-        router.push("/admin/blogs");
+        router.push("/seo/blogs");
       } else {
         router.push("/dashboard/student");
       }

@@ -18,8 +18,9 @@ export default async function SeoBlogsDashboardPage() {
       articleCount={initialData.total}
       userName={user.name}
       userRole={user.role}
+      basePath="/seo/blogs"
     >
-      <BlogDashboardClient initialData={initialData} />
+      <BlogDashboardClient initialData={initialData} basePath="/seo/blogs" />
     </AdminBlogShell>
   );
 }

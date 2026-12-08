@@ -34,7 +34,7 @@ interface ArticleEditorFormProps {
 export default function ArticleEditorForm({
   mode,
   initialArticle,
-  basePath = "/admin/blogs",
+  basePath = "/seo/blogs",
 }: ArticleEditorFormProps) {
   const router = useRouter();
 

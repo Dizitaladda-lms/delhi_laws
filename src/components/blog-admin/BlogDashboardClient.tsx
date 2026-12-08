@@ -38,7 +38,7 @@ function formatDate(iso: string | null): string {
 
 export default function BlogDashboardClient({
   initialData,
-  basePath = "/admin/blogs",
+  basePath = "/seo/blogs",
 }: BlogDashboardClientProps) {
   const [data, setData] = useState<PaginatedBlogs>(initialData);
   const [page, setPage] = useState(1);

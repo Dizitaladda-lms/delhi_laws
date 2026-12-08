@@ -5,13 +5,18 @@ import { listBlogs } from "@/lib/blog/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function CreateBlogPage() {
-  const user = await requireBlogEditorPage("/admin/blogs/create");
+export default async function SeoCreateBlogPage() {
+  const user = await requireBlogEditorPage("/seo/blogs/create");
   const { total } = await listBlogs({ page: 1, limit: 1, includeDrafts: true });
 
   return (
-    <AdminBlogShell articleCount={total} userName={user.name} userRole={user.role}>
-      <ArticleEditorForm mode="create" />
+    <AdminBlogShell
+      articleCount={total}
+      userName={user.name}
+      userRole={user.role}
+      basePath="/seo/blogs"
+    >
+      <ArticleEditorForm mode="create" basePath="/seo/blogs" />
     </AdminBlogShell>
   );
 }

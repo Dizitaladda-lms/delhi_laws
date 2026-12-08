@@ -6,13 +6,13 @@ import { getBlogById, listBlogs } from "@/lib/blog/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditBlogPage({
+export default async function SeoEditBlogPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const user = await requireBlogEditorPage(`/admin/blogs/edit/${id}`);
+  const user = await requireBlogEditorPage(`/seo/blogs/edit/${id}`);
   const [article, { total }] = await Promise.all([
     getBlogById(id),
     listBlogs({ page: 1, limit: 1, includeDrafts: true }),
@@ -23,8 +23,17 @@ export default async function EditBlogPage({
   }
 
   return (
-    <AdminBlogShell articleCount={total} userName={user.name} userRole={user.role}>
-      <ArticleEditorForm mode="edit" initialArticle={article} />
+    <AdminBlogShell
+      articleCount={total}
+      userName={user.name}
+      userRole={user.role}
+      basePath="/seo/blogs"
+    >
+      <ArticleEditorForm
+        mode="edit"
+        initialArticle={article}
+        basePath="/seo/blogs"
+      />
     </AdminBlogShell>
   );
 }

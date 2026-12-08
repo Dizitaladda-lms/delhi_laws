@@ -13,7 +13,6 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/blog/clat/create") || pathname.startsWith("/blog/clat/edit");
 
   if (
-    pathname.startsWith("/admin/blogs") ||
     pathname.startsWith("/seo/blogs") ||
     isProtectedBlogPortalSubroute
   ) {
