@@ -3543,10 +3543,11 @@ button:not(:disabled):hover,
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 43, 69, 0.72) 0%,
-    rgba(13, 30, 50, 0.80) 100%
+  background: radial-gradient(
+    circle at center,
+    rgba(10, 24, 42, 0.78) 0%,
+    rgba(14, 30, 50, 0.70) 60%,
+    rgba(10, 22, 38, 0.84) 100%
   );
 }
 
@@ -3558,22 +3559,34 @@ button:not(:disabled):hover,
 }
 
 .editorial-hero__copy--centered {
-  max-width: 50rem;
+  max-width: 52rem;
+  width: 100%;
   margin-inline: auto;
   text-align: center;
-  padding-block: 0;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+  background: rgba(14, 30, 50, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(216, 208, 194, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(5, 12, 22, 0.4);
 }
 
 .editorial-hero__copy--centered .editorial-eyebrow {
-  color: #D8D0C2;
+  color: #F5F1E8;
+  letter-spacing: 0.14em;
+  opacity: 0.92;
 }
 
 .editorial-hero__copy--centered .editorial-title {
-  color: #F5F1E8;
+  color: #FFFFFF;
+  font-size: clamp(2.15rem, 4.2vw, 3.25rem) !important;
+  line-height: 1.15 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 .editorial-hero__copy--centered .editorial-title__online {
-  color: #FCA5A5;
+  color: #FDA4AF;
 }
 
 .editorial-hero__copy--centered .editorial-title__offline {
@@ -3581,9 +3594,11 @@ button:not(:disabled):hover,
 }
 
 .editorial-hero__copy--centered > p:not(.editorial-eyebrow) {
-  max-width: 40rem;
+  max-width: 42rem;
   margin-inline: auto;
-  color: rgba(245, 241, 232, 0.88);
+  color: #F5F1E8;
+  font-size: clamp(0.95rem, 1.1vw + 0.65rem, 1.0625rem) !important;
+  line-height: 1.7;
 }
 
 .editorial-hero__copy--centered .editorial-hero__actions {
@@ -3603,20 +3618,21 @@ button:not(:disabled):hover,
 }
 
 .editorial-hero__copy--centered .editorial-hero__stats {
-  border-top-color: rgba(216, 208, 194, 0.28);
-  border-bottom-color: rgba(216, 208, 194, 0.28);
+  border-top-color: rgba(216, 208, 194, 0.35);
+  border-bottom-color: rgba(216, 208, 194, 0.35);
 }
 
 .editorial-hero__copy--centered .editorial-hero__stat + .editorial-hero__stat {
-  border-left-color: rgba(216, 208, 194, 0.28);
+  border-left-color: rgba(216, 208, 194, 0.35);
 }
 
 .editorial-hero__copy--centered .editorial-hero__stat-value {
-  color: #F5F1E8;
+  color: #FFFFFF;
 }
 
 .editorial-hero__copy--centered .editorial-hero__stat-label {
-  color: #D8D0C2;
+  color: #F5F1E8;
+  opacity: 0.9;
 }
 
 .editorial-hero--centered .editorial-hero__carousel-controls {
