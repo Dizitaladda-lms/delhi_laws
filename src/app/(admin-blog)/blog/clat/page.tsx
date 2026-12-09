@@ -16,11 +16,30 @@ export default async function ClatBlogPortalPage() {
     redirect("/403");
   }
 
-  const initialData = await listBlogs({
+  let initialData = {
+    items: [] as Awaited<ReturnType<typeof listBlogs>>["items"],
+    total: 0,
     page: 1,
     limit: 10,
-    includeDrafts: true,
-  });
+    totalPages: 1,
+    hasPrev: false,
+    hasNext: false,
+    categories: [] as string[],
+  };
+  let dbError: string | null = null;
+
+  try {
+    initialData = await listBlogs({
+      page: 1,
+      limit: 10,
+      includeDrafts: true,
+    });
+  } catch (err) {
+    dbError =
+      err instanceof Error
+        ? err.message
+        : "Unable to connect to Neon PostgreSQL database.";
+  }
 
   return (
     <AdminBlogShell
@@ -30,6 +49,13 @@ export default async function ClatBlogPortalPage() {
       basePath="/blog/clat"
       logoutRedirect="/blog/clat"
     >
+      {dbError && (
+        <div className="mb-4 p-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 text-sm">
+          <strong>Database Notice:</strong> {dbError} — Make sure{" "}
+          <code>DATABASE_URL</code> is configured in <code>.env</code> and run{" "}
+          <code>npx prisma db push</code>.
+        </div>
+      )}
       <BlogDashboardClient initialData={initialData} basePath="/blog/clat" />
     </AdminBlogShell>
   );
