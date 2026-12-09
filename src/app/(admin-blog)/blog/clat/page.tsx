@@ -39,7 +39,7 @@ export default async function ClatBlogPortalPage() {
     dbError =
       err instanceof Error
         ? err.message
-        : "Unable to connect to Neon PostgreSQL database.";
+        : "Unable to connect to PostgreSQL database.";
   }
 
   return (

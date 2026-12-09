@@ -59,7 +59,7 @@ export function resetFallbackStoreForTests(): void {
 function assertDatabaseConfigured(): void {
   if (!process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()) {
     throw new Error(
-      "Neon PostgreSQL DATABASE_URL is not configured in environment variables."
+      "PostgreSQL DATABASE_URL is not configured in environment variables."
     );
   }
 }
