@@ -40,7 +40,7 @@ export default function BlogPortalLogin() {
       }
 
       toast.success("Signed in to Blog Portal.");
-      router.refresh();
+      window.location.assign("/blog/clat");
     } catch {
       setError("Unable to reach authentication server. Please try again.");
       setLoading(false);

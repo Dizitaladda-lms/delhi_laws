@@ -6,6 +6,7 @@ import { getServerBlogSession, isBlogEditorRole } from "@/lib/blog/auth";
 import { listBlogs } from "@/lib/blog/store";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function ClatBlogPortalPage() {
   const user = await getServerBlogSession();

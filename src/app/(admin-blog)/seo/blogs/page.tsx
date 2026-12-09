@@ -4,6 +4,7 @@ import { requireBlogEditorPage } from "@/lib/blog/require-editor-page";
 import { listBlogs } from "@/lib/blog/store";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function SeoBlogsDashboardPage() {
   const user = await requireBlogEditorPage("/seo/blogs");

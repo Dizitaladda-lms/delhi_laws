@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   ExternalLink,
   FilePlus2,
@@ -34,7 +34,6 @@ export default function AdminBlogShell({
   logoutRedirect = "/login",
 }: AdminBlogShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -58,11 +57,9 @@ export default function AdminBlogShell({
     try {
       await fetch("/api/auth/logout", { method: "POST" });
       toast.success("Logged out.");
-      router.push(logoutRedirect);
-      router.refresh();
+      window.location.assign(logoutRedirect);
     } catch {
       toast.error("Logout failed.");
-    } finally {
       setLoggingOut(false);
     }
   };
