@@ -6,11 +6,17 @@ const databaseUrl = process.env.DATABASE_URL;
 if (databaseUrl) {
   try {
     const parsedUrl = new URL(databaseUrl);
-    if (
-      parsedUrl.hostname.endsWith(".pooler.supabase.com") &&
-      parsedUrl.pathname === "/postgr"
-    ) {
-      parsedUrl.pathname = "/postgres";
+    if (parsedUrl.hostname.endsWith(".pooler.supabase.com")) {
+      if (parsedUrl.pathname === "/postgr") {
+        parsedUrl.pathname = "/postgres";
+      }
+
+      // Supabase's transaction pooler (port 6543) requires Prisma's
+      // PgBouncer compatibility mode to avoid prepared statement collisions.
+      if (parsedUrl.port === "6543") {
+        parsedUrl.searchParams.set("pgbouncer", "true");
+      }
+
       process.env.DATABASE_URL = parsedUrl.toString();
     }
   } catch {
