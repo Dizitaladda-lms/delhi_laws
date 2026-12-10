@@ -22,7 +22,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const session = await getServerBlogSession();
   const isEditor = isBlogEditorRole(session?.role);
-  const article = await getBlogBySlug(slug, isEditor);
+  let article = null;
+  try {
+    article = await getBlogBySlug(slug, isEditor);
+  } catch {
+    article = null;
+  }
 
   if (!article) {
     return {
@@ -76,7 +81,12 @@ export default async function BlogArticlePage({
   const session = await getServerBlogSession();
   const isEditor = isBlogEditorRole(session?.role);
 
-  const article = await getBlogBySlug(slug, isEditor);
+  let article = null;
+  try {
+    article = await getBlogBySlug(slug, isEditor);
+  } catch {
+    article = null;
+  }
   if (!article) {
     notFound();
   }

@@ -47,12 +47,31 @@ export default async function BlogListingPage({
   const page = Math.max(1, Number(resolvedParams.page) || 1);
   const category = resolvedParams.category || "All";
 
-  const initialData = await listBlogs({
+  let initialData: Awaited<ReturnType<typeof listBlogs>> = {
+    items: [],
+    total: 0,
     page,
     limit: BLOG_CONFIG.blog.postsPerPage,
-    category: category !== "All" ? category : undefined,
-    includeDrafts: false,
-  });
+    totalPages: 1,
+    hasPrev: false,
+    hasNext: false,
+    categories: [],
+  };
+  let initialError: string | null = null;
+
+  try {
+    initialData = await listBlogs({
+      page,
+      limit: BLOG_CONFIG.blog.postsPerPage,
+      category: category !== "All" ? category : undefined,
+      includeDrafts: false,
+    });
+  } catch (err) {
+    initialError =
+      err instanceof Error
+        ? err.message
+        : "Unable to connect to the blog database.";
+  }
 
   const blogJsonLd = buildBlogListingJsonLd();
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -80,6 +99,7 @@ export default async function BlogListingPage({
         initialData={initialData}
         initialCategory={category}
         initialPage={page}
+        initialError={initialError}
       />
 
       <FAQSection />

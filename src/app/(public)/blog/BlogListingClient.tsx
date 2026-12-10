@@ -18,6 +18,7 @@ interface BlogListingClientProps {
   initialData: PaginatedBlogs;
   initialCategory?: string;
   initialPage?: number;
+  initialError?: string | null;
 }
 
 function formatDate(iso: string | null): string {
@@ -37,6 +38,7 @@ export default function BlogListingClient({
   initialData,
   initialCategory = "All",
   initialPage = 1,
+  initialError = null,
 }: BlogListingClientProps) {
   const [data, setData] = useState<PaginatedBlogs>(initialData);
   const [page, setPage] = useState<number>(initialPage);
@@ -44,7 +46,7 @@ export default function BlogListingClient({
   const [searchInput, setSearchInput] = useState<string>("");
   const [activeSearch, setActiveSearch] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
   const fetchBlogs = useCallback(
     async (targetPage: number, targetCategory: string, targetSearch: string) => {
